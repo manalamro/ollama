@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hayallah AI Assistant</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 800px;
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            opacity: 0.9;
+            font-size: 1.1rem;
+        }
+        
+        .chat-container {
+            padding: 30px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .message {
+            margin-bottom: 20px;
+            animation: fadeIn 0.3s ease-in;
+        }
+        
+        .user-message {
+            background: #4f46e5;
+            color: white;
+            border-radius: 15px 15px 5px 15px;
+            padding: 15px 20px;
+            margin-left: 50px;
+            max-width: 80%;
+            float: right;
+            clear: both;
+        }
+        
+        .ai-message {
+            background: #f1f5f9;
+            color: #1e293b;
+            border-radius: 15px 15px 15px 5px;
+            padding: 15px 20px;
+            margin-right: 50px;
+            max-width: 80%;
+            float: left;
+            clear: both;
+            border: 1px solid #e2e8f0;
+        }
+        
+        .input-container {
+            padding: 20px 30px;
+            border-top: 1px solid #e2e8f0;
+            display: flex;
+            gap: 10px;
+        }
+        
+        input {
+            flex: 1;
+            padding: 15px 20px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 1rem;
+            transition: border-color 0.3s;
+        }
+        
+        input:focus {
+            outline: none;
+            border-color: #4f46e5;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #4f46e5 0%, #7c3aed 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px 30px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 70, 229, 0.3);
+        }
+        
+        button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .typing-indicator {
+            display: none;
+            padding: 15px 20px;
+            background: #f1f5f9;
+            border-radius: 15px 15px 15px 5px;
+            margin-bottom: 20px;
+            float: left;
+            clear: both;
+        }
+        
+        .typing-dots {
+            display: flex;
+            gap: 5px;
+        }
+        
+        .typing-dots span {
+            width: 8px;
+            height: 8px;
+            background: #94a3b8;
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out;
+        }
+        
+        .typing-dots span:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dots span:nth-child(2) { animation-delay: -0.16s; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+        
+        .status {
+            text-align: center;
+            padding: 10px;
+            font-size: 0.9rem;
+            color: #64748b;
+            border-top: 1px solid #e2e8f0;
+        }
+        
+        .status.connected { color: #10b981; }
+        .status.error { color: #ef4444; }
+        
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 10px;
+            }
+            
+            .header {
+                padding: 20px;
+            }
+            
+            .header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .chat-container {
+                padding: 15px;
+                max-height: 400px;
+            }
+            
+            .user-message, .ai-message {
+                max-width: 90%;
+                margin-left: 10px;
+                margin-right: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Hayallah AI Assistant</h1>
+            <p>Ask questions about Hayallah products, history, and values</p>
+        </div>
+        
+        <div class="chat-container" id="chatContainer">
+            <div class="message ai-message">
+                Hello! I'm your Hayallah assistant. I can help you with information about our products, company history, quality standards, and more. What would you like to know?
+            </div>
+        </div>
+        
+        <div class="typing-indicator" id="typingIndicator">
+            <div class="typing-dots">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+        
+        <div class="input-container">
+            <input type="text" 
+                   id="questionInput" 
+                   placeholder="Ask about Hayallah products, history, or values..." 
+                   autocomplete="off"
+                   onkeypress="handleKeyPress(event)">
+            <button id="askButton" onclick="askQuestion()">Ask</button>
+        </div>
+        
+        <div class="status" id="status">Ready to answer your questions</div>
+    </div>
+
+    <script>
+        const chatContainer = document.getElementById('chatContainer');
+        const questionInput = document.getElementById('questionInput');
+        const askButton = document.getElementById('askButton');
+        const typingIndicator = document.getElementById('typingIndicator');
+        const statusElement = document.getElementById('status');
+        
+        function handleKeyPress(event) {
+            if (event.key === 'Enter') {
+                askQuestion();
+            }
+        }
+        
+        async function askQuestion() {
+            const question = questionInput.value.trim();
+            
+            if (!question) {
+                return;
+            }
+            
+            // Add user message to chat
+            addMessage(question, 'user');
+            
+            // Clear input
+            questionInput.value = '';
+            
+            // Disable button and input while processing
+            askButton.disabled = true;
+            questionInput.disabled = true;
+            
+            // Show typing indicator
+            typingIndicator.style.display = 'block';
+            statusElement.textContent = '🔄 Searching database...';
+            statusElement.className = 'status';
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+            
+            try {
+                // Send request to backend (fast mode - short timeout)
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 10000); // 10 seconds timeout (fast mode)
+                
+                const response = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ question: question }),
+                    signal: controller.signal
+                });
+                
+                clearTimeout(timeoutId);
+                
+                const data = await response.json();
+                
+                // Hide typing indicator
+                typingIndicator.style.display = 'none';
+                
+                if (data.error) {
+                    addMessage(`Error: ${data.error}`, 'ai');
+                    statusElement.textContent = 'Error occurred';
+                    statusElement.className = 'status error';
+                } else {
+                    addMessage(data.answer, 'ai');
+                    statusElement.textContent = 'Ready for next question';
+                    statusElement.className = 'status connected';
+                }
+                
+            } catch (error) {
+                typingIndicator.style.display = 'none';
+                if (error.name === 'AbortError') {
+                    addMessage('⏱️ Request timeout. The response is taking too long. Please try again with a simpler question.', 'ai');
+                    statusElement.textContent = 'Request timeout';
+                } else {
+                    addMessage(`Connection error: ${error.message}`, 'ai');
+                    statusElement.textContent = 'Connection error';
+                }
+                statusElement.className = 'status error';
+            } finally {
+                // Re-enable button and input
+                askButton.disabled = false;
+                questionInput.disabled = false;
+                questionInput.focus();
+                
+                // Scroll to bottom
+                chatContainer.scrollTop = chatContainer.scrollHeight;
+            }
+        }
+        
+        function addMessage(text, sender) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${sender}-message`;
+            messageDiv.textContent = text;
+            
+            chatContainer.appendChild(messageDiv);
+            
+            // Scroll to bottom
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }
+        
+        // Focus input on load
+        window.onload = function() {
+            questionInput.focus();
+            
+            // Check health status
+            checkHealth();
+        };
+        
+        async function checkHealth() {
+            try {
+                const response = await fetch('/api/health');
+                const data = await response.json();
+                
+                if (data.status === 'healthy') {
+                    statusElement.textContent = 'Connected to all services';
+                    statusElement.className = 'status connected';
+                }
+            } catch (error) {
+                statusElement.textContent = 'Backend connection issue';
+                statusElement.className = 'status error';
+            }
+        }
+    </script>
+</body>
+</html>
